@@ -1,0 +1,638 @@
+<!-- An Analog clock created on a rainy Wednesday evening-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pink & Peach Neumorphic Clock</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --pure-white: #FFFFFF;
+            --snow: #FFFAFA;
+            --lavender: rgba(180, 150, 220, 0.6);
+            --electric-purple: #9600FF;
+            --fuchsia: #FF00FF;
+            --soft-pink: #FFB6C1;
+            --deep-violet: #320064;
+            --orchid: #DA70D6;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ffd1dc 0%, #ffb6c1 100%);
+            transition: all 0.5s ease;
+            overflow: hidden;
+            position: relative;
+        }
+
+        body.dark-mode {
+            background: linear-gradient(135deg, #2c003e 0%, #4a235a 100%);
+        }
+
+        /* Loading Screen Styles */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--deep-violet), #1a0033);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.8s ease-out, visibility 0.8s ease-out;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loading-logo {
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            background: linear-gradient(45deg, var(--orchid), var(--electric-purple));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .code-loader {
+            width: 150px;
+            height: 50px;
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .code-line {
+            position: absolute;
+            height: 4px;
+            background: linear-gradient(90deg, var(--orchid), var(--electric-purple));
+            border-radius: 2px;
+            animation: codeLoading 1.5s infinite ease-in-out;
+        }
+
+        .code-line:nth-child(1) {
+            width: 30%;
+            top: 0;
+            left: 0;
+            animation-delay: 0s;
+        }
+
+        .code-line:nth-child(2) {
+            width: 50%;
+            top: 10px;
+            right: 0;
+            animation-delay: 0.2s;
+        }
+
+        .code-line:nth-child(3) {
+            width: 70%;
+            top: 20px;
+            left: 0;
+            animation-delay: 0.4s;
+        }
+
+        .code-line:nth-child(4) {
+            width: 40%;
+            top: 30px;
+            right: 0;
+            animation-delay: 0.6s;
+        }
+
+        .code-line:nth-child(5) {
+            width: 60%;
+            top: 40px;
+            left: 0;
+            animation-delay: 0.8s;
+        }
+
+        @keyframes codeLoading {
+            0%, 100% { transform: scaleX(1); opacity: 1; }
+            50% { transform: scaleX(0.5); opacity: 0.5; }
+        }
+
+        .loading-text {
+            color: var(--pure-white);
+            font-size: 1rem;
+            text-align: center;
+            margin-top: 1rem;
+            position: relative;
+        }
+
+        .loading-text::after {
+            content: '...';
+            position: absolute;
+            animation: dotPulse 1.5s infinite;
+        }
+
+        @keyframes dotPulse {
+            0% { content: '.'; }
+            33% { content: '..'; }
+            66% { content: '...'; }
+        }
+
+        .loading-subtext {
+            color: rgba(255,255,255,0.6);
+            font-size: 0.8rem;
+            margin-top: 2rem;
+            font-style: italic;
+        }
+
+        /* Clock Styles */
+        .container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            padding: 30px;
+            z-index: 10;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .container.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .clock-container {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1/1;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #ffb6c1, #ffd1dc);
+            box-shadow: 
+                20px 20px 60px #d9a2ab,
+                -20px -20px 60px #ffe8ed;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 30px;
+            transition: all 0.5s ease;
+        }
+
+        body.dark-mode .clock-container {
+            background: linear-gradient(145deg, #4a235a, #2c003e);
+            box-shadow: 
+                20px 20px 60px #1f0029,
+                -20px -20px 60px #5a2a6e;
+        }
+
+        .clock-face {
+            position: relative;
+            width: 85%;
+            height: 85%;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #ffd1dc, #ffb6c1);
+            box-shadow: 
+                inset 10px 10px 20px #d9a2ab,
+                inset -10px -10px 20px #ffe8ed;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.5s ease;
+        }
+
+        body.dark-mode .clock-face {
+            background: linear-gradient(145deg, #2c003e, #4a235a);
+            box-shadow: 
+                inset 10px 10px 20px #1f0029,
+                inset -10px -10px 20px #5a2a6e;
+        }
+
+        .clock-center {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: #ff6b95;
+            border-radius: 50%;
+            z-index: 10;
+            box-shadow: 0 0 10px rgba(255, 107, 149, 0.5);
+            transition: all 0.5s ease;
+        }
+
+        body.dark-mode .clock-center {
+            background: #d63384;
+            box-shadow: 0 0 10px rgba(214, 51, 132, 0.7);
+        }
+
+        .hour-hand, .minute-hand, .second-hand {
+            position: absolute;
+            transform-origin: bottom center;
+            border-radius: 10px;
+            transition: all 0.5s ease;
+        }
+
+        .hour-hand {
+            width: 8px;
+            height: 30%;
+            background: #ff6b95;
+            bottom: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 0 5px rgba(255, 107, 149, 0.5);
+        }
+
+        body.dark-mode .hour-hand {
+            background: #d63384;
+            box-shadow: 0 0 5px rgba(214, 51, 132, 0.7);
+        }
+
+        .minute-hand {
+            width: 6px;
+            height: 40%;
+            background: #ff8fab;
+            bottom: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 0 5px rgba(255, 143, 171, 0.5);
+        }
+
+        body.dark-mode .minute-hand {
+            background: #e83e8c;
+            box-shadow: 0 0 5px rgba(232, 62, 140, 0.7);
+        }
+
+        .second-hand {
+            width: 2px;
+            height: 45%;
+            background: #ff477e;
+            bottom: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 0 5px rgba(255, 71, 126, 0.5);
+        }
+
+        body.dark-mode .second-hand {
+            background: #ff66a3;
+            box-shadow: 0 0 5px rgba(255, 102, 163, 0.7);
+        }
+
+        .hour-mark {
+            position: absolute;
+            width: 4px;
+            height: 15px;
+            background: #ff6b95;
+            border-radius: 2px;
+            transform-origin: center;
+            transition: all 0.5s ease;
+        }
+
+        body.dark-mode .hour-mark {
+            background: #d63384;
+        }
+
+        .hour-number {
+            position: absolute;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #ff6b95;
+            transform-origin: center;
+            transition: all 0.5s ease;
+        }
+
+        body.dark-mode .hour-number {
+            color: #d63384;
+        }
+
+        .date-display {
+            text-align: center;
+            font-size: 1.5rem;
+            color: #ff6b95;
+            font-weight: 600;
+            margin-top: 20px;
+            padding: 15px 30px;
+            border-radius: 50px;
+            background: linear-gradient(145deg, #ffb6c1, #ffd1dc);
+            box-shadow: 
+                10px 10px 20px #d9a2ab,
+                -10px -10px 20px #ffe8ed;
+            transition: all 0.5s ease;
+        }
+
+        body.dark-mode .date-display {
+            color: #d63384;
+            background: linear-gradient(145deg, #4a235a, #2c003e);
+            box-shadow: 
+                10px 10px 20px #1f0029,
+                -10px -10px 20px #5a2a6e;
+        }
+
+        .toggle-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(145deg, #ffb6c1, #ffd1dc);
+            cursor: pointer;
+            font-size: 1.5em;
+            box-shadow: 
+                5px 5px 15px #d9a2ab,
+                -5px -5px 15px #ffe8ed;
+            transition: all 0.5s ease;
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        body.dark-mode .toggle-btn {
+            background: linear-gradient(145deg, #4a235a, #2c003e);
+            box-shadow: 
+                5px 5px 15px #1f0029,
+                -5px -5px 15px #5a2a6e;
+            color: #d63384;
+        }
+
+        .decoration {
+            position: absolute;
+            border-radius: 50%;
+            z-index: 1;
+            opacity: 0.7;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .decoration-1 {
+            width: 150px;
+            height: 150px;
+            background: linear-gradient(135deg, #ff8fab, #ffb6c1);
+            top: 10%;
+            left: 10%;
+            box-shadow: 10px 10px 20px rgba(217, 162, 171, 0.5);
+            animation-delay: 0s;
+        }
+
+        .decoration-2 {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #ffb6c1, #ffd1dc);
+            bottom: 15%;
+            right: 15%;
+            box-shadow: 10px 10px 20px rgba(217, 162, 171, 0.5);
+            animation-delay: 2s;
+        }
+
+        .decoration-3 {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #ff6b95, #ff8fab);
+            top: 20%;
+            right: 20%;
+            box-shadow: 10px 10px 20px rgba(217, 162, 171, 0.5);
+            animation-delay: 4s;
+        }
+
+        body.dark-mode .decoration-1 {
+            background: linear-gradient(135deg, #8e44ad, #9b59b6);
+            box-shadow: 10px 10px 20px rgba(31, 0, 41, 0.5);
+        }
+
+        body.dark-mode .decoration-2 {
+            background: linear-gradient(135deg, #4a235a, #6c3483);
+            box-shadow: 10px 10px 20px rgba(31, 0, 41, 0.5);
+        }
+
+        body.dark-mode .decoration-3 {
+            background: linear-gradient(135deg, #2c003e, #8e44ad);
+            box-shadow: 10px 10px 20px rgba(31, 0, 41, 0.5);
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 107, 149, 0.5);
+            pointer-events: none;
+            z-index: 0;
+            animation: particle-float 8s linear infinite;
+        }
+
+        body.dark-mode .particle {
+            background: rgba(214, 51, 132, 0.5);
+        }
+
+        @keyframes particle-float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+        }
+
+        .digital-clock {
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #ff6b95;
+            margin-top: 15px;
+            padding: 10px 20px;
+            border-radius: 20px;
+            background: linear-gradient(145deg, #ffb6c1, #ffd1dc);
+            box-shadow: 
+                5px 5px 15px #d9a2ab,
+                -5px -5px 15px #ffe8ed;
+            transition: all 0.5s ease;
+        }
+
+        body.dark-mode .digital-clock {
+            color: #d63384;
+            background: linear-gradient(145deg, #4a235a, #2c003e);
+            box-shadow: 
+                5px 5px 15px #1f0029,
+                -5px -5px 15px #5a2a6e;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .date-display {
+                font-size: 1.2rem;
+            }
+            
+            .hour-number {
+                font-size: 1rem;
+            }
+            
+            .digital-clock {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loading-screen">
+        <div class="loading-logo">Pink & Peach Clock</div>
+        <div class="code-loader">
+            <div class="code-line"></div>
+            <div class="code-line"></div>
+            <div class="code-line"></div>
+            <div class="code-line"></div>
+            <div class="code-line"></div>
+        </div>
+        <div class="loading-text">Loading beautiful clock</div>
+        <div class="loading-subtext">With pink & peach vibes</div>
+    </div>
+
+    <button class="toggle-btn" id="toggle">
+        <i class="fas fa-moon"></i>
+    </button>
+
+    <div class="container" id="main-container">
+        <div class="clock-container">
+            <div class="clock-face" id="clockFace">
+                <!-- Hour marks and numbers will be added via JavaScript -->
+            </div>
+        </div>
+        <div class="digital-clock" id="digitalClock"></div>
+        <div class="date-display" id="dateDisplay"></div>
+    </div>
+
+    <!-- Decorative elements -->
+    <div class="decoration decoration-1"></div>
+    <div class="decoration decoration-2"></div>
+    <div class="decoration decoration-3"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const clockFace = document.getElementById('clockFace');
+            const dateDisplay = document.getElementById('dateDisplay');
+            const digitalClock = document.getElementById('digitalClock');
+            const toggleBtn = document.getElementById('toggle');
+            const loadingScreen = document.getElementById('loading-screen');
+            const mainContainer = document.getElementById('main-container');
+            
+            // Loading screen timeout
+            setTimeout(() => {
+                loadingScreen.classList.add('hidden');
+                mainContainer.classList.add('visible');
+            }, 3000); // Adjust timing as needed
+            
+            // I'm adding these little hour marks because analog looks cutee than digitalClock ⏰💞
+            for (let i = 1; i <= 12; i++) {
+                // Create hour marks
+                const hourMark = document.createElement('div');
+                hourMark.className = 'hour-mark';
+                hourMark.style.transform = `rotate(${i * 30}deg) translateY(-130px)`;
+                clockFace.appendChild(hourMark);
+                
+                // Create hour numbers
+                const hourNumber = document.createElement('div');
+                hourNumber.className = 'hour-number';
+                hourNumber.textContent = i;
+                hourNumber.style.transform = `rotate(${i * 30}deg)`;
+                hourNumber.style.transform += `translateY(-110px) rotate(-${i * 30}deg)`;
+                clockFace.appendChild(hourNumber);
+            }
+            
+            // Create clock hands
+            const hourHand = document.createElement('div');
+            hourHand.className = 'hour-hand';
+            clockFace.appendChild(hourHand);
+            
+            const minuteHand = document.createElement('div');
+            minuteHand.className = 'minute-hand';
+            clockFace.appendChild(minuteHand);
+            
+            const secondHand = document.createElement('div');
+            secondHand.className = 'second-hand';
+            clockFace.appendChild(secondHand);
+            
+            const clockCenter = document.createElement('div');
+            clockCenter.className = 'clock-center';
+            clockFace.appendChild(clockCenter);
+            
+            // Dark/Light mode toggle because it feels soft and bold at the same time 🌙☀️
+            toggleBtn.addEventListener('click', function() {
+                document.body.classList.toggle('dark-mode');
+                if (document.body.classList.contains('dark-mode')) {
+                    toggleBtn.innerHTML = '<i class="fas fa-sun"></i>';
+                } else {
+                    toggleBtn.innerHTML = '<i class="fas fa-moon"></i>';
+                }
+            });
+            
+            // I made the particles float because it adds a  calm vibe ✨
+            function createParticle() {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                const size = Math.random() * 20 + 5;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${Math.random() * 100}vw`;
+                particle.style.animationDuration = `${Math.random() * 10 + 5}s`;
+                particle.style.animationDelay = `${Math.random() * 5}s`;
+                document.body.appendChild(particle);
+                
+                // Remove particle after animation completes
+                setTimeout(() => {
+                    particle.remove();
+                }, 15000);
+            }
+            
+            // Create initial particles
+            for (let i = 0; i < 15; i++) {
+                setTimeout(createParticle, i * 500);
+            }
+            
+            // Continue creating particles
+            setInterval(createParticle, 1000);
+            
+            function updateClock() {
+                const now = new Date();
+                const hours = now.getHours() % 12;
+                const minutes = now.getMinutes();
+                const seconds = now.getSeconds();
+                const milliseconds = now.getMilliseconds();
+                
+                // Calculate angles for smooth movement because its exciting and makes it  cute 🎀
+                const secondAngle = (seconds + milliseconds / 1000) * 6;
+                const minuteAngle = (minutes + seconds / 60) * 6;
+                const hourAngle = (hours + minutes / 60) * 30;
+                
+                // Apply rotations
+                secondHand.style.transform = `translateX(-50%) rotate(${secondAngle}deg)`;
+                minuteHand.style.transform = `translateX(-50%) rotate(${minuteAngle}deg)`;
+                hourHand.style.transform = `translateX(-50%) rotate(${hourAngle}deg)`;
+                
+                // This part updates the date so it always current 🌿📅
+                const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                dateDisplay.textContent = now.toLocaleDateString('en-US', options);
+                
+                // Update digital clock with emojis because they're fun🕒💖
+                const ampm = now.getHours() >= 12 ? 'PM 🌙' : 'AM ☀️';
+                const displayHours = now.getHours() % 12 || 12;
+                const displayMinutes = minutes < 10 ? `0${minutes}` : minutes;
+                const displaySeconds = seconds < 10 ? `0${seconds}` : seconds;
+                digitalClock.textContent = `${displayHours}:${displayMinutes}:${displaySeconds} ${ampm}`;
+            }
+            
+            // Update clock immediately and then every 50ms for smooth movement
+            updateClock();
+            setInterval(updateClock, 50);
+        });
+    </script>
+</body>
+</html>
